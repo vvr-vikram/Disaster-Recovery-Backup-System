@@ -1,0 +1,409 @@
+{
+	"info": {
+		"_postman_id": "7de82db5-86f3-455b-b992-cc79da391b1a",
+		"name": "Enterprise Backup & Disaster Recovery System",
+		"description": "API collection for testing and managing the Enterprise Backup and Disaster Recovery System. Supports mock file operations, full/incremental/differential backups, point-in-time restores, disaster simulation, and self-healing auto-recovery.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "File Operations",
+			"item": [
+				{
+					"name": "Upload File",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/files/upload?fileName=Madurai_Temple.txt&content=மன்னிக்க தெரிந்தவனுக்கு அமைதி உண்டு.&ownerName=Anbarasan",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"files",
+								"upload"
+							],
+							"query": [
+								{
+									"key": "fileName",
+									"value": "Madurai_Temple.txt",
+									"description": "Name of the file to create on disk and register in the database"
+								},
+								{
+									"key": "content",
+									"value": "மன்னிக்க தெரிந்தவனுக்கு அமைதி உண்டு.",
+									"description": "Text content of the file"
+								},
+								{
+									"key": "ownerName",
+									"value": "Anbarasan",
+									"description": "Owner of the file (mock human user name)"
+								}
+							]
+						},
+						"description": "Creates a test file physically in primary storage and registers its metadata (checksum, size, owner) in the database."
+					},
+					"response": []
+				},
+				{
+					"name": "List Files",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/files",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"files"
+							]
+						},
+						"description": "Fetches all active registered files in the database file catalog."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Backup Operations",
+			"item": [
+				{
+					"name": "Start Backup (FULL)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/backup/start?type=FULL",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"backup",
+								"start"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "FULL",
+									"description": "Backup type: FULL, INCREMENTAL, or DIFFERENTIAL"
+								}
+							]
+						},
+						"description": "Triggers a full backup of both the MySQL database dump and the physical active file storage. Encrypts, compresses, and replicates the backup archives to mock S3 locations."
+					},
+					"response": []
+				},
+				{
+					"name": "Start Backup (INCREMENTAL)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/backup/start?type=INCREMENTAL",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"backup",
+								"start"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "INCREMENTAL",
+									"description": "Backup type: FULL, INCREMENTAL, or DIFFERENTIAL"
+								}
+							]
+						},
+						"description": "Triggers an incremental backup, copying only files modified or added since the last completed backup run."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Backup Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/backup/status/{{backupId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"backup",
+								"status",
+								"{{backupId}}"
+							]
+						},
+						"description": "Checks the execution status, location, size, and aggregate integrity checksum of a backup run by its UUID."
+					},
+					"response": []
+				},
+				{
+					"name": "List Backups",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/backups",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"backups"
+							]
+						},
+						"description": "Lists all backup metadata records stored in the system."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Restore Operations",
+			"item": [
+				{
+					"name": "Restore Backup",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/restore/{{backupId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"restore",
+								"{{backupId}}"
+							]
+						},
+						"description": "Triggers point-in-time recovery. Restores the MySQL database dump and overlays files sequentially starting from the base FULL backup up to the target backup."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Restore Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/restore/status/{{restoreLogId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"restore",
+								"status",
+								"{{restoreLogId}}"
+							]
+						},
+						"description": "Retrieves the status and full step-by-step audit logs of a restore operation."
+					},
+					"response": []
+				},
+				{
+					"name": "List Restore Logs",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/restores",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"restores"
+							]
+						},
+						"description": "Retrieves all point-in-time restoration execution history."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Disaster Simulation & Self-Healing",
+			"item": [
+				{
+					"name": "Simulate Database Crash",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/disaster/simulate?mode=db_crash",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"disaster",
+								"simulate"
+							],
+							"query": [
+								{
+									"key": "mode",
+									"value": "db_crash",
+									"description": "Simulation mode: db_crash, file_loss, or file_corruption"
+								}
+							]
+						},
+						"description": "Simulates database corruption by dropping/truncating file metadata entries in the catalog table."
+					},
+					"response": []
+				},
+				{
+					"name": "Simulate File Loss",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/disaster/simulate?mode=file_loss&filePath=Thanjavur_Palace.txt",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"disaster",
+								"simulate"
+							],
+							"query": [
+								{
+									"key": "mode",
+									"value": "file_loss",
+									"description": "Simulation mode: db_crash, file_loss, or file_corruption"
+								},
+								{
+									"key": "filePath",
+									"value": "Thanjavur_Palace.txt",
+									"description": "Relative path of file to delete physically"
+								}
+							]
+						},
+						"description": "Simulates data loss by deleting a file physically from the active storage directory."
+					},
+					"response": []
+				},
+				{
+					"name": "Simulate File Corruption",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/disaster/simulate?mode=file_corruption&filePath=Madurai_Temple.txt",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"disaster",
+								"simulate"
+							],
+							"query": [
+								{
+									"key": "mode",
+									"value": "file_corruption",
+									"description": "Simulation mode: db_crash, file_loss, or file_corruption"
+								},
+								{
+									"key": "filePath",
+									"value": "Madurai_Temple.txt",
+									"description": "Relative path of file to overwrite with garbage contents"
+								}
+							]
+						},
+						"description": "Simulates data corruption (bit rot) by writing garbage text into a file, which breaks its SHA-256 hash match against the database catalog."
+					},
+					"response": []
+				},
+				{
+					"name": "Trigger Auto-Recovery Check",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/disaster/recover",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"disaster",
+								"recover"
+							]
+						},
+						"description": "Manually triggers the self-healing validation scan. Any missing or corrupted files will be automatically recovered from the backup archives."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "backupId",
+			"value": "ENTER_BACKUP_UUID_HERE",
+			"type": "string"
+		},
+		{
+			"key": "restoreLogId",
+			"value": "1",
+			"type": "string"
+		}
+	]
+}
